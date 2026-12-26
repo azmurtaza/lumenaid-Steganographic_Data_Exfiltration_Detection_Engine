@@ -1,22 +1,19 @@
-# LumenAid - Steganographic Data Exfiltration Detection Engine
+# LumenAid
 
-## Overview
-LumenAid is a high-performance detection platform designed to identify steganographic data exfiltration through advanced statistical analysis. Built with a **Polyglot Persistence** architecture, it leverages **PostgreSQL** for complex detection logic and structured metadata, and **MongoDB** for high-volume binary storage and telemetry.
+LumenAid is a file triage tool for spotting possible steganography, where data is hidden inside another file. It compares uploads against a baseline for their file type and highlights unusual regions in a dashboard for closer inspection.
 
-## Detection Model: The Four-Signal Pipeline
-LumenAid evaluates every file through a sophisticated four-signal scoring engine:
+The engine looks at local entropy, byte distribution, consecutive anomalies, and file size. Each scan is a starting point for analyst review.
 
-1.  **Signal 1: Shannon Entropy Spikes** — Detects localized randomness in binary chunks that deviate from the file-type baseline.
-2.  **Signal 2: Chi-Square Anomaly Detection** — Measures statistical deviations in byte distributions to identify hidden payloads in high-entropy files.
-3.  **Signal 3: Pattern Consistency (Sustained Runs)** — Uses SQL Window Functions to identify consecutive anomalous segments, distinguishing real payloads from natural noise.
-4.  **Signal 4: File Size Delta Analysis** — Flags files that are significantly larger than the calibrated average for their type.
+## Architecture
 
-## Architecture Highlights
-- **PostgreSQL**: Stores users, metadata, and performs heavy detection logic via **PL/pgSQL Triggers** and window functions.
-- **MongoDB**: Stores raw file chunks (`raw_chunk_ref`) and detailed analysis telemetry for forensic inspection.
-- **Calibration Engine**: Learns the "Normal" baseline for your environment, reducing false positives in benign high-entropy files (The "Entropy Gate").
+| Component | Role |
+| --- | --- |
+| [API](api/) | Receives uploads and serves scan results through FastAPI |
+| [Python engine](engine/) | Analyzes file chunks and produces statistical signals |
+| [PostgreSQL and MongoDB integration](db/) | Stores scan metadata, raw chunks, and analysis telemetry |
+| [React dashboard](dashboard/) | Presents scan results with a heatmap and hex view |
 
----
+[Architecture notes](ARCHITECTURE.md) · [Upstream project](https://github.com/Asad-NCS/lumenaid-Steganographic_Data_Exfiltration_Detection_Engine)
 
 ## Quick Start (Windows)
 
